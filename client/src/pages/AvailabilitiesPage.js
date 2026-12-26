@@ -10,6 +10,7 @@ import Footer from '../components/Footer';
 export default function AvailabilitiesPage() {
 
   const [availableListings, setAvailableListings] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // function loaded() {
 
@@ -21,16 +22,33 @@ export default function AvailabilitiesPage() {
   //   return null
   // })
 
-  async function getShortAvailableListings(){
-    const listings = await listingsAPI.getShortAvailableListings();
+  async function getShortAvailableListings(signal){
+    const listings = await listingsAPI.getShortAvailableListings(signal);
+    if (signal.aborted) return;
+    if (!Array.isArray(listings)) throw new Error("Invalid apartment listings response");
     setAvailableListings(listings);
   }
   
   useEffect(() => {
-    getShortAvailableListings()
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      setLoadFailed(true);
+      controller.abort();
+    }, 10_000);
+
+    getShortAvailableListings(controller.signal)
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadFailed(true);
+      })
+      .finally(() => clearTimeout(timeout));
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
   },[])
   function loaded() {
-    if (availableListings.length>0){
+    if (Array.isArray(availableListings) && availableListings.length>0){
       return (
         <>
         
@@ -74,7 +92,10 @@ export default function AvailabilitiesPage() {
       <div className="error">
       <h3 className="title">Sorry...</h3>
 
-          <h4 className="title"> We don't have any apartments available right now</h4>
+          <h4 className="title">
+            {loadFailed ? "No apartments available" : "We don't have any apartments available right now"}
+          </h4>
+          {loadFailed && <p className="title" role="alert">Could not load apartment availability. Please try again later.</p>}
           <h5 className="title">
             <span> Please check out our sister property </span>{" "}
             <a className="forestLink" href="https://salemcrown.com" target="_blank" rel="noreferrer">Salem Crown Apartments</a>
@@ -87,6 +108,7 @@ export default function AvailabilitiesPage() {
     }
     
   }
-  return      availableListings ? loaded():loading()
+  if (availableListings === null && !loadFailed) return loading();
+  return loaded();
    
 }

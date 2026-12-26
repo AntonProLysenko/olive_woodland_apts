@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { send } from 'emailjs-com';
 
+import CaptchaModal from '../components/CaptchaModal';
 import Footer from '../components/Footer';
 
 import mailboxes_img from "../assets/mailboxes.png"
@@ -12,29 +13,49 @@ export default function ContactUs() {
     reply_to: '',
   });
   const [isSent, setisSent] = useState(false);
+  const [captchaOpen, setCaptchaOpen] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const pendingMessage = useRef(null);
+  const captchaSiteKey = process.env.REACT_APP_RECAPTCHA_SITE_KEY;
 
   const onSubmit = (e) => {
- 
-    e.preventDefault();    
-    send(
-      process.env.REACT_APP_SERVICE_ID, 
-      process.env.REACT_APP_TEMPLATE_ID,
-      toSend,
-      process.env.REACT_APP_PUBLIC_KEY,
-    )
-      .then((response) => {
-        console.log('SUCCESS!', response.status, response.text);
-      })
-      setToSend({ 
-      from_name: '',
-      message: '',
-      reply_to: '',})
+    e.preventDefault();
+    if (pendingMessage.current || isSending || isSent) return;
+    if (!captchaSiteKey) {
+      setSendError('Email verification is unavailable. Please try again later.');
+      return;
+    }
+    setSendError('');
+    pendingMessage.current = toSend;
+    setCaptchaOpen(true);
+  };
 
-      setisSent(true)
+  const closeCaptcha = () => {
+    pendingMessage.current = null;
+    setCaptchaOpen(false);
+  };
 
-      // .catch((e) => {
-      //   console.log('FAILED...', e);
-      // });
+  const sendVerifiedMessage = async (token) => {
+    const message = pendingMessage.current;
+    if (!token || !message) return;
+
+    closeCaptcha();
+    setIsSending(true);
+    try {
+      await send(
+        process.env.REACT_APP_SERVICE_ID,
+        process.env.REACT_APP_TEMPLATE_ID,
+        { ...message, 'g-recaptcha-response': token },
+        process.env.REACT_APP_PUBLIC_KEY,
+      );
+      setToSend({ from_name: '', message: '', reply_to: '' });
+      setisSent(true);
+    } catch {
+      setSendError('Your message could not be sent. Please try again.');
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleChange = (e) => {
@@ -85,6 +106,7 @@ export default function ContactUs() {
             required
             value={toSend.from_name}
             onChange={handleChange}
+            readOnly={isSending}
           />
           <label>Your Message:</label>
           <textarea className = "description"
@@ -94,6 +116,7 @@ export default function ContactUs() {
             // placeholder='Enter Your message'
             value={toSend.message}
             onChange={handleChange}
+            readOnly={isSending}
           />
           <label>Your Email:</label>
           <input
@@ -103,11 +126,16 @@ export default function ContactUs() {
             // placeholder='Enter Your email'
             value={toSend.reply_to}
             onChange={handleChange}
+            readOnly={isSending}
           />
-            <button type='submit' className='standart-button'>
+            <button type='submit' className='standart-button' disabled={isSending}>
             <i className="fa fa-envelope" aria-hidden="true"></i>
-              &nbsp; Send</button>
+              &nbsp; {isSending ? 'Sending…' : 'Send'}</button>
+          {sendError && <p role="alert">{sendError}</p>}
         </form>
+        {captchaOpen && (
+          <CaptchaModal siteKey={captchaSiteKey} onClose={closeCaptcha} onVerified={sendVerifiedMessage} />
+        )}
    
        </div>
     

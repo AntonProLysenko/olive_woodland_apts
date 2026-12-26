@@ -1,5 +1,5 @@
 import sendRequest from './send-request';
-const BASIC_URL = process.env.REACT_APP_BASIC_URL;
+const BASIC_URL = process.env.REACT_APP_BASIC_URL || '';
 const BASE_URL = `${BASIC_URL}/api/listings`;
 const STAT_URL = `${BASIC_URL}/api/stats`
 
@@ -13,9 +13,9 @@ export function getAvailableCount(){
    return sendRequest(`${BASE_URL}/countAvailable`, 'GET');
 }
 
-export function getShortAvailableListings(){
+export function getShortAvailableListings(signal){
   console.log('Geting Summary of Available listings')
-   return sendRequest(`${BASE_URL}/shortAvailable`, 'GET');
+   return sendRequest(`${BASE_URL}/shortAvailable`, 'GET', null, signal);
 }
 
 export function getShortAllListings(){

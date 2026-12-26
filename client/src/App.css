@@ -1237,6 +1237,10 @@ border: 1px solid rgba(255, 255, 255, 0.19);
   align-items: center;
   width:100vw
 }
+.reviews-container > [data-elfsight-app-lazy]{
+  width: 100%;
+  min-width: 0;
+}
 .reviews{
   /* margin-left: auto;
   margin-right:auto ; */
@@ -1515,6 +1519,46 @@ border: 1px solid rgba(255, 255, 255, 0.19);
 
 .emailUs-form>textarea:focus{
   border-bottom: 2px solid rgb(255, 255, 255);
+}
+
+.captcha-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.captcha-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  max-height: 100%;
+  overflow: auto;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #202124;
+  text-align: center;
+}
+
+.captcha-dialog h2,
+.captcha-dialog p {
+  margin: 0;
+}
+
+.captcha-dialog button {
+  padding: 6px 16px;
+  border: 1px solid #b5b5b5;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
 }
 
 

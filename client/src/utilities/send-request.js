@@ -1,9 +1,9 @@
 import { getToken } from './users-service';
 
-export default async function sendRequest(url, method = 'GET', payload = null) {  
+export default async function sendRequest(url, method = 'GET', payload = null, signal) {
   // Fetch takes an optional options object as the 2nd argument
   // used to include a data payload, set headers, etc.
-  const options = { method };
+  const options = { method, signal };
   if (payload) {
     options.headers = { 'Content-Type': 'application/json' };
     options.body = JSON.stringify(payload);    

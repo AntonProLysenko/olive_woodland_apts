@@ -20,7 +20,7 @@ export default function HomePage() {
   }
 
   useEffect(() => {
-    getAvailableCount()
+    getAvailableCount().catch((error) => console.warn("Could not load apartment availability", error));
   },[])
 
   const handleMouseOver = () => {

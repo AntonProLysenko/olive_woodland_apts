@@ -140,12 +140,15 @@ function App() {
   useEffect(() => {
     setVisitor(true)
     // getListing();
-    getVisitors()
+    getVisitors().catch((error) => console.warn("Could not load visitor statistics", error));
     getAnalysisData()
   }, []);
 
   useEffect(()=>{    
-    if ((newvisitor && !user && !firstload)){addVisitors([1, getStatisticCreteria()])}
+    if (newvisitor && !user && !firstload) {
+      addVisitors([1, getStatisticCreteria()])
+        .catch((error) => console.warn("Could not update visitor statistics", error));
+    }
   },[newvisitor, currentIp, currentCity])
   
 
